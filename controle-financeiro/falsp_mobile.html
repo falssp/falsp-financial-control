@@ -390,7 +390,7 @@ body{ overscroll-behavior:none; background:var(--bg); color:var(--tx);
 </div>
 
 <!-- Campos ocultos necessários para o JS original -->
-<input type="hidden" id="cfg-sheets-url" value="https://script.google.com/macros/s/AKfycbyMyyu25nl0AeKa6QFFWCiSveclYWjipJsx-in55hBJuEUWyNORGjmQDH8bDWARsGDv/exec">
+<input type="hidden" id="cfg-sheets-url"><input type="hidden" id="cfg-sheets-key">
 <input type="hidden" id="f-data"><input type="hidden" id="f-valor">
 <input type="hidden" id="f-perfil" value="PF"><input type="hidden" id="f-tipo">
 <input type="hidden" id="f-desc"><input type="hidden" id="f-cat">
@@ -1780,6 +1780,8 @@ const DATA_START_ROW = {
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
+    const esperada = PropertiesService.getScriptProperties().getProperty('SYNC_KEY');
+    if (!esperada || esperada.length < 16 || payload.chave !== esperada) return resp({ ok: false, error: 'Não autorizado' });
     const action  = payload.action;
 
     if (action === 'sync') {
@@ -2074,11 +2076,18 @@ function resp(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 `;function saveSheetsUrl(){const url=document.getElementById('cfg-sheets-url')?.value.trim();if(!url){toast('Cole a URL do Apps Script primeiro','⚠️');return;}
-prefs.sheetsUrl=url;localStorage.setItem('prefs',JSON.stringify(prefs));toast('URL salva!','✅');}
-function loadSheetsUrl(){const el=document.getElementById('cfg-sheets-url');if(el&&prefs.sheetsUrl)el.value=prefs.sheetsUrl;}
+prefs.sheetsUrl=url;const k=document.getElementById('cfg-sheets-key')?.value.trim();if(k)prefs.sheetsKey=k;localStorage.setItem('prefs',JSON.stringify(prefs));toast('URL e chave salvas!','✅');}
+function loadSheetsUrl(){const el=document.getElementById('cfg-sheets-url');if(el&&prefs.sheetsUrl)el.value=prefs.sheetsUrl;const ek=document.getElementById('cfg-sheets-key');if(ek&&prefs.sheetsKey)ek.value=prefs.sheetsKey;}
 async function testSheetsConn(){const url=prefs.sheetsUrl||document.getElementById('cfg-sheets-url')?.value.trim();const st=document.getElementById('sheets-status');if(!url){toast('Configure a URL primeiro','⚠️');return;}
 if(st)st.innerHTML='<div style="font-size:12px;color:var(--mu)">⏳ Testando…</div>';try{const res=await fetch(url,{method:'GET'});const data=await res.json();if(data.ok){if(st)st.innerHTML=`<div class="alert ag" style="font-size:12px">✅ Conectado! Script ativo desde ${data.ts||'agora'}</div>`;}else{if(st)st.innerHTML=`<div class="alert ay" style="font-size:12px">⚠️ Script respondeu mas com erro: ${data.error||'?'}</div>`;}}catch(e){if(st)st.innerHTML=`<div class="alert ay" style="font-size:12px">❌ Erro de conexão: ${e.message}<br><small>Verifique se a URL está correta e o acesso é "Qualquer usuário".</small></div>`;}}
+function getSheetsKey(){return (prefs.sheetsKey||'').trim();}
+function ensureSheetsCfg(){
+  if(!prefs.sheetsUrl){const u=(prompt('URL do Web App (Apps Script):')||'').trim();if(!u)return false;prefs.sheetsUrl=u;}
+  if(!prefs.sheetsKey){const k=(prompt('Chave de sincronização (SYNC_KEY):')||'').trim();if(!k)return false;prefs.sheetsKey=k;}
+  localStorage.setItem('prefs',JSON.stringify(prefs));return true;
+}
 async function syncToSheets(){
+  if(!prefs.sheetsKey&&!ensureSheetsCfg())return;
   const url = (prefs.sheetsUrl || document.getElementById('cfg-sheets-url')?.value || '').trim();
   const st  = document.getElementById('sheets-status');
   if (!url) { toast('Cole a URL do Apps Script e clique Salvar URL', '⚠️'); return; }
@@ -2086,6 +2095,7 @@ async function syncToSheets(){
   if (st) st.innerHTML = '<div style="font-size:12px;color:var(--mu)">⏳ Enviando para o Sheets…</div>';
 
   const payload = JSON.stringify({
+    chave: getSheetsKey(),
     action: 'sync',
     data: {
       lancamentos:      lancs,
@@ -2454,11 +2464,6 @@ async function mobSync() {
   var dataEl = document.getElementById('m-data');
   if (dataEl) dataEl.value = new Date().toISOString().slice(0,10);
 
-  // Hardcodar URL do Sheets
-  if (!prefs.sheetsUrl) {
-    prefs.sheetsUrl = 'https://script.google.com/macros/s/AKfycbyMyyu25nl0AeKa6QFFWCiSveclYWjipJsx-in55hBJuEUWyNORGjmQDH8bDWARsGDv/exec';
-    localStorage.setItem('prefs', JSON.stringify(prefs));
-  }
 
   // Autocomplete conta
   updateContaSelects();

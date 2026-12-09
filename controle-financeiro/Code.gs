@@ -34,12 +34,19 @@ function doGet(e) {
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
+    if (!chaveValida_(payload.chave)) return resp({ ok: false, error: 'Não autorizado' });
     if (payload.action === 'setup') return resp(setupPlanilha());
     if (payload.action === 'sync')  return resp(syncAll(payload.data));
     return resp({ ok: false, error: 'Ação desconhecida: ' + payload.action });
   } catch (err) {
     return resp({ ok: false, error: err.toString() });
   }
+}
+
+// Chave secreta: Configurações do projeto → Propriedades do script → SYNC_KEY
+function chaveValida_(chave) {
+  const esperada = PropertiesService.getScriptProperties().getProperty('SYNC_KEY');
+  return !!esperada && esperada.length >= 16 && chave === esperada;
 }
 
 // ─── SETUP ───────────────────────────────────────────────────────
