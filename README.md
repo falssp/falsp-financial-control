@@ -8,8 +8,8 @@ Ferramentas de controle e análise financeira pessoal e empresarial — HTML pur
 
 | Pasta | Ferramenta | Link |
 |---|---|---|
-| `controle-financeiro/` | App de controle financeiro PF + PJ | [Abrir →](https://falssp.github.io/falsp-financial-control/controle-financeiro/) |
-| `calc-clt-pj/` | Calculadora CLT vs PJ | [Abrir →](https://falssp.github.io/falsp-financial-control/calc-clt-pj/) |
+| [`controle-financeiro/`](controle-financeiro/README.md) | App de controle financeiro PF + PJ | [Abrir →](https://falssp.github.io/falsp-financial-control/controle-financeiro/) |
+| [`calc-clt-pj/`](calc-clt-pj/README.md) | Calculadora CLT vs PJ | [Abrir →](https://falssp.github.io/falsp-financial-control/calc-clt-pj/) |
 
 ---
 

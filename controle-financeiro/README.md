@@ -1,3 +1,5 @@
+[falsp-financial-control](../README.md) / **controle-financeiro** · [⬆ Voltar](../README.md)
+
 # falsp Financial Control — App
 
 App de controle financeiro pessoal e empresarial (PF + PJ).
@@ -53,3 +55,12 @@ App Celular  ←──localStorage──→  App PC
 ## Dados e Privacidade
 
 Todos os dados ficam no seu dispositivo (localStorage) ou na sua própria nuvem (Google Sheets / Excel). Nenhum dado é enviado para servidores externos.
+
+---
+
+## Arquivos desta pasta
+
+- [index.html](index.html)
+- [falsp_mobile.html](falsp_mobile.html)
+- [Code.gs](Code.gs)
+- [falsp_financial_control.xlsx](falsp_financial_control.xlsx)

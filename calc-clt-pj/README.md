@@ -1,3 +1,5 @@
+[falsp-financial-control](../README.md) / **calc-clt-pj** · [⬆ Voltar](../README.md)
+
 # Calculadora CLT vs PJ
 
 Calculadora financeira interativa para comparação de regimes de contratação.
@@ -28,3 +30,10 @@ Calculadora financeira interativa para comparação de regimes de contratação.
 ## Uso
 
 Arquivo HTML standalone — abre direto no browser, sem dependências externas além de Google Fonts.
+
+---
+
+## Arquivos desta pasta
+
+- [index.html](index.html)
+- [MANUTENCAO.md](MANUTENCAO.md)
